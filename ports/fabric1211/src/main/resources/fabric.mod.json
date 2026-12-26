@@ -6,7 +6,7 @@
   "icon": "best_before_icon.png",
   "description": "Canned food and drinks, animated opening and eating, refillable bottles and a thirst system.",
   "authors": ["yab1oko"],
-  "license": "All Rights Reserved",
+  "license": "MIT",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.yab1oko.bestbefore.Rations"],
