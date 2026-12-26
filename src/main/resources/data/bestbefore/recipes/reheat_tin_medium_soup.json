@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "bestbefore:tin_medium_soup"
+  },
+  "result": "bestbefore:tin_medium_soup",
+  "experience": 0.0,
+  "cookingtime": 100
+}

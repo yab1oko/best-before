@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "bestbefore:tin_medium_noodles"
+  },
+  "result": "bestbefore:tin_medium_noodles",
+  "experience": 0.0,
+  "cookingtime": 100
+}

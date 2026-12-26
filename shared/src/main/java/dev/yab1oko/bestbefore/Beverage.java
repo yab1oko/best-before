@@ -12,7 +12,7 @@ enum Beverage {
     final int water,food,color;
     Beverage(int water,int food,int color){this.water=water;this.food=food;this.color=color;}
     String id(){return name().toLowerCase(Locale.ROOT);}
-    boolean cup(){return this==COFFEE || this==TEA;}
+    boolean infusion(){return this==COFFEE || this==TEA;}
     boolean carton(){return this==MILK || this==SOUR_MILK;}
     boolean fizzy(){return this==MINERAL_WATER || this==LEMON_SODA || this==ORANGE_SODA;}
     boolean glass(){return this==GLASS_KVASS || this==GLASS_MORS;}

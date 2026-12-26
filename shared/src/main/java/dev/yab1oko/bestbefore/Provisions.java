@@ -31,18 +31,23 @@ public final class Provisions {
             add.accept(key,()->new Empty(key));
             add.accept(key+"_dirty_water",()->new Drink(key,true));
             add.accept(key+"_water",()->new Drink(key,false));
+            for(Beverage flavor:new Beverage[]{Beverage.TEA,Beverage.COFFEE}){
+                String result=key+"_"+flavor.id();
+                add.accept(result,()->new Drink(flavor.id(),false,key));
+                add.accept("steeping_"+result,()->new Steeping(result,key));
+            }
         }
-        add.accept("mug",()->new MugPart(false));
-        add.accept("tea_bag",()->new MugPart(true));
-        add.accept("instant_coffee",()->new MugPart(true));
-        add.accept("mug_tea",()->new Brew("open_tea",true));
-        add.accept("mug_coffee",()->new Brew("open_coffee",true));
-        add.accept("dry_oatmeal",()->new Brew("open_can_oatmeal"));
-        add.accept("dry_soup",()->new Brew("open_can_soup"));
-        add.accept("dry_noodles",()->new Brew("open_can_noodles"));
+        add.accept("tea_bag",()->new Sealed("open_tea_bag",false));
+        add.accept("instant_coffee",()->new Sealed("open_instant_coffee",false));
+        add.accept("open_tea_bag",()->new Infusion(Beverage.TEA));
+        add.accept("open_instant_coffee",()->new Infusion(Beverage.COFFEE));
+        add.accept("dry_oatmeal",()->new Brew("oatmeal"));
+        add.accept("dry_soup",()->new Brew("soup"));
+        add.accept("dry_noodles",()->new Brew("noodles"));
         for(Beverage drink:Beverage.values()){
             String key=drink.id();
-            if(!drink.cup())add.accept(key,()->new Sealed("open_"+key,false));
+            if(drink.infusion())continue;
+            add.accept(key,()->new Sealed("open_"+key,false));
             add.accept("open_"+key,()->new Drink(key,false));
         }
         can(add,"condensed_milk",6,2);
@@ -104,7 +109,9 @@ public final class Provisions {
     }
 
     static boolean listed(Item item){
-        return !(item instanceof LegacyFood) && !(item instanceof PetMeal && BuiltInRegistries.ITEM.getKey(item).getPath().startsWith("open_soft_")) && !(item instanceof LegacySmallTin);
+        if(item instanceof Meal m && bowl(m.key) && m.vessel==null)return false;
+        if(item instanceof LoadedMeal || item instanceof Steeping || item instanceof LegacyFood || item instanceof LegacySmallTin)return false;
+        return !(item instanceof PetMeal && BuiltInRegistries.ITEM.getKey(item).getPath().startsWith("open_soft_"));
     }
     public static boolean carton(String id){
         return switch(id.replace("open_","").replace("soft_","")){
@@ -147,36 +154,62 @@ public final class Provisions {
         return key.equals("noodles") || key.equals("oatmeal") || key.equals("soup");
     }
     private static void can(BiConsumer<String,Supplier<Item>> add,String key,int food,int water) {
-        if(!bowl(key))add.accept("can_"+key,()->new Sealed("open_can_"+key,true));
-        add.accept("open_can_"+key,()->meal(key,food,water,false));
-        if(!bowl(key) && !key.equals("mystery") && !key.equals("expired_pate"))
-            add.accept("hot_can_"+key,()->meal(key,food,water,true));
-    }
-    private static Item meal(String key,int food,int water,boolean hot) {
-        return new Item(new Item.Properties().stacksTo(1)
-            .food(new FoodProperties.Builder().nutrition(food).saturationMod(hot?.95f:.65f).build())) {
-            @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity user) {
-                if(user instanceof ServerPlayer p && water>0) Rations.hydrate(p,water);
-                ItemStack rest=super.finishUsingItem(stack,level,user);
-                if(user instanceof Player p && !p.isCreative() && rest.isEmpty()) {
-                    if(bowl(key))return new ItemStack(Items.BOWL);
-                    if(p instanceof ServerPlayer server) {
-                        if(key.equals("mystery") && server.getRandom().nextBoolean())
-                            server.addEffect(new MobEffectInstance(MobEffects.HUNGER,400));
-                        if(key.equals("expired_pate"))
-                            server.addEffect(new MobEffectInstance(MobEffects.HUNGER,600));
-                    }
-                    String size=smallCan("can_"+key)?"small":switch(key){
-                        case "spaghetti","beef","fish_soup" -> "large";
-                        default -> "medium";
-                    };
-                    Item empty=item("tin_"+size);
-                    p.getCooldowns().addCooldown(empty,8);
-                    return new ItemStack(empty);
-                }
-                return rest;
+        if(bowl(key)){
+            // Old portions in saves keep their bowl and their registry IDs.
+            add.accept("steeping_open_can_"+key,()->new Steeping("open_can_"+key,null));
+            for(String vessel:new String[]{"tin_medium","tin_large"}){
+                String result=vessel+"_"+key;
+                add.accept("dry_"+result,()->new LoadedMeal(result));
+                add.accept("steeping_"+result,()->new Steeping(result,vessel));
+                add.accept(result,()->new Meal(key,food,water,false,vessel));
             }
-        };
+        }
+        else add.accept("can_"+key,()->new Sealed("open_can_"+key,true));
+        add.accept("open_can_"+key,()->new Meal(key,food,water,false,null));
+        if(!bowl(key) && !key.equals("mystery") && !key.equals("expired_pate"))
+            add.accept("hot_can_"+key,()->new Meal(key,food,water,true,null));
+    }
+    static final class Meal extends Item {
+        final String key, vessel;
+        final int water;
+        final boolean hot;
+        Meal(String key,int food,int water,boolean hot,String vessel) {
+            super(new Item.Properties().stacksTo(1)
+                .food(new FoodProperties.Builder().nutrition(food).saturationMod(hot?.95f:.65f).build()));
+            this.key=key;
+            this.water=water;
+            this.hot=hot;
+            this.vessel=vessel;
+        }
+        @Override public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity owner,int slot,boolean selected){
+            if(hot && owner instanceof ServerPlayer player && CanteenData.deadline(stack)>0 && Steeping.warmth(stack,level)==0)
+                Steeping.replace(player,stack,slot,new ItemStack(item("open_can_"+key)));
+        }
+        @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity user) {
+            if(user instanceof ServerPlayer p && water>0) Rations.hydrate(p,water);
+            ItemStack rest=super.finishUsingItem(stack,level,user);
+            if(user instanceof Player p && !p.isCreative() && rest.isEmpty()) {
+                if(bowl(key)){
+                    if(vessel==null)return new ItemStack(Items.BOWL);
+                    p.getCooldowns().addCooldown(item(vessel),8);
+                    return new ItemStack(item(vessel));
+                }
+                if(p instanceof ServerPlayer server) {
+                    if(key.equals("mystery") && server.getRandom().nextBoolean())
+                        server.addEffect(new MobEffectInstance(MobEffects.HUNGER,400));
+                    if(key.equals("expired_pate"))
+                        server.addEffect(new MobEffectInstance(MobEffects.HUNGER,600));
+                }
+                String size=smallCan("can_"+key)?"small":switch(key){
+                    case "spaghetti","beef","fish_soup" -> "large";
+                    default -> "medium";
+                };
+                Item empty=item("tin_"+size);
+                p.getCooldowns().addCooldown(empty,8);
+                return new ItemStack(empty);
+            }
+            return rest;
+        }
     }
     static Item item(String key) {
         return BuiltInRegistries.ITEM.get(new ResourceLocation("bestbefore",key));
@@ -189,15 +222,18 @@ public final class Provisions {
     static InteractionHand opposite(InteractionHand hand) {
         return hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND;
     }
+    static boolean sachet(String base){
+        return base.equals("tea_bag") || base.equals("instant_coffee");
+    }
     static class Sealed extends Item {
         final String result;
         final boolean can;
         final boolean packet;
         Sealed(String result,boolean can) {
-            super(new Properties().stacksTo(can||snack(result)||result.endsWith("_bottle")?16:1));
+            super(new Properties().stacksTo(can||snack(result)||sachet(result.replace("open_",""))||result.endsWith("_bottle")?16:1));
             this.result=result;
             this.can=can;
-            packet=snack(result)||carton(result)||result.equals("open_chips");
+            packet=snack(result)||carton(result)||result.equals("open_chips")||sachet(result.replace("open_",""));
         }
         @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.NONE;}
         @Override public void onUseTick(Level level,LivingEntity user,ItemStack stack,int remaining){
@@ -269,7 +305,7 @@ public final class Provisions {
                     return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
                 }
             }
-            if(!canFill(type))return InteractionResultHolder.pass(stack);
+            if(p.getItemInHand(opposite(hand)).getItem() instanceof Brew || !canFill(type))return InteractionResultHolder.pass(stack);
             if(WaterHandling.catchingRain(p,type)){
                 if(!level.isClientSide)p.displayClientMessage(Component.translatable("message.bestbefore.rain"),true);
                 return ItemUtils.startUsingInstantly(level,p,hand);
@@ -307,76 +343,140 @@ public final class Provisions {
         }
     }
 
-    // A sachet and an empty mug are ingredients. Only the combined mug accepts water.
-    static final class MugPart extends Item {
-        final boolean packet;
-        MugPart(boolean packet){super(new Properties().stacksTo(16));this.packet=packet;}
-        @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
-            var held=player.getItemInHand(hand);
-            var other=player.getItemInHand(opposite(hand));
-            if(!Brew.usable(other) && !(other.getItem() instanceof MugPart part && part.packet!=packet))
-                return InteractionResultHolder.pass(held);
-            if(!level.isClientSide)
-                player.displayClientMessage(Component.translatable("message.bestbefore.prepare_mug"),true);
-            return InteractionResultHolder.fail(held);
+    /** The opened ingredient is used, the water vessel in the other hand becomes the drink. */
+    static final class Infusion extends Item {
+        final Beverage flavor;
+        Infusion(Beverage flavor){super(new Properties().stacksTo(1));this.flavor=flavor;}
+        private static String target(ItemStack water){
+            if(water.getCount()!=1 || !(water.getItem() instanceof Drink d) || d.dirty || WaterHandling.amount(water)<4)return null;
+            return switch(d.type){
+                case "tin_medium","tin_large" -> d.type;
+                default -> null;
+            };
         }
-    }
-
-    static final class Brew extends Item {
-        final String result;
-        Brew(String result){this(result,false);}
-        Brew(String result,boolean mug){
-            super(new Properties().stacksTo(mug?1:16));
-            this.result=result;
-        }
-        private static boolean usable(ItemStack stack){
-            return stack.getItem() instanceof Canteen && Canteen.balance(stack)>0 ||
-                stack.getItem() instanceof Drink drink && !drink.dirty && WaterHandling.amount(stack)>=4;
-        }
-        @Override public int getUseDuration(ItemStack stack){return 20;}
+        @Override public int getUseDuration(ItemStack stack){return 24;}
         @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.NONE;}
         @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
-            var dry=player.getItemInHand(hand);
-            if(!usable(player.getItemInHand(opposite(hand)))){
-                if(!level.isClientSide)player.displayClientMessage(Component.translatable("message.bestbefore.brew"),true);
-                return InteractionResultHolder.fail(dry);
+            if(target(player.getItemInHand(opposite(hand)))==null){
+                if(!level.isClientSide)player.displayClientMessage(Component.translatable("message.bestbefore.infuse"),true);
+                return InteractionResultHolder.fail(player.getItemInHand(hand));
             }
             return ItemUtils.startUsingInstantly(level,player,hand);
         }
+        @Override public void onUseTick(Level level,LivingEntity user,ItemStack ingredient,int remaining){
+            if(target(user.getItemInHand(opposite(user.getUsedItemHand())))==null){user.stopUsingItem();return;}
+            if(!level.isClientSide && remaining==13)
+                level.playSound(null,user.blockPosition(),SoundEvents.BREWING_STAND_BREW,SoundSource.PLAYERS,.42f,1.32f);
+        }
+        @Override public ItemStack finishUsingItem(ItemStack ingredient,Level level,LivingEntity user){
+            if(!(user instanceof Player player))return ingredient;
+            InteractionHand other=opposite(player.getUsedItemHand());
+            String vessel=target(player.getItemInHand(other));
+            if(vessel==null)return ingredient;
+            ItemStack brewed=Steeping.start(vessel+"_"+flavor.id(),level);
+            ItemStack water=player.getItemInHand(other);
+            // Block a second use on the client until the server replaces the water stack.
+            player.getCooldowns().addCooldown(water.getItem(),10);
+            player.getCooldowns().addCooldown(brewed.getItem(),10);
+            if(!level.isClientSide){
+                if(WaterHandling.fraction(water)<1)CanteenData.amount(brewed,WaterHandling.amount(water));
+                player.setItemInHand(other,brewed);
+            }
+            if(!player.isCreative())ingredient.shrink(1);
+            return ingredient;
+        }
+    }
+
+    /** Both steps validate the other hand again at completion, before consuming either stack. */
+    abstract static class MealStep extends Item {
+        final String key;
+        MealStep(String key,int maxStack){super(new Properties().stacksTo(maxStack));this.key=key;}
+        abstract boolean accepts(ItemStack source);
+        @Override public int getUseDuration(ItemStack stack){return 20;}
+        @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.NONE;}
+        @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
+            if(!accepts(player.getItemInHand(opposite(hand))))return InteractionResultHolder.fail(player.getItemInHand(hand));
+            return ItemUtils.startUsingInstantly(level,player,hand);
+        }
         @Override public void onUseTick(Level level,LivingEntity user,ItemStack dry,int remaining){
-            if(!usable(user.getItemInHand(opposite(user.getUsedItemHand())))){user.stopUsingItem();return;}
+            if(!accepts(user.getItemInHand(opposite(user.getUsedItemHand())))){user.stopUsingItem();return;}
             if(!level.isClientSide && remaining==10)
-                level.playSound(null,user.blockPosition(),SoundEvents.BOTTLE_EMPTY,SoundSource.PLAYERS,.8f,.9f);
+                level.playSound(null,user.blockPosition(),this instanceof Brew?SoundEvents.WOOL_BREAK:SoundEvents.BOTTLE_EMPTY,
+                        SoundSource.PLAYERS,.8f,this instanceof Brew?1.7f:.9f);
+        }
+    }
+
+    static final class Brew extends MealStep {
+        Brew(String key){super(key,16);}
+        @Override boolean accepts(ItemStack source){
+            return source.getItem() instanceof Empty e && (e.type.equals("tin_medium") || e.type.equals("tin_large"));
+        }
+        @Override public ItemStack finishUsingItem(ItemStack dry,Level level,LivingEntity user){
+            if(!(user instanceof Player player))return dry;
+            var other=opposite(player.getUsedItemHand());
+            var tins=player.getItemInHand(other);
+            if(!accepts(tins))return dry;
+            ItemStack loaded=new ItemStack(item("dry_"+((Empty)tins.getItem()).type+"_"+key));
+            player.getCooldowns().addCooldown(loaded.getItem(),8);
+            player.getCooldowns().addCooldown(this,8);
+            if(!level.isClientSide){
+                if(tins.getCount()==1)player.setItemInHand(other,loaded);
+                else {
+                    if(!player.isCreative())tins.shrink(1);
+                    if(!player.getInventory().add(loaded))player.drop(loaded,false);
+                }
+            }
+            if(!player.isCreative())dry.shrink(1);
+            return dry;
+        }
+    }
+
+    static final class LoadedMeal extends MealStep {
+        LoadedMeal(String result){super(result,1);}
+        @Override boolean accepts(ItemStack source){
+            return source.getCount()==1 && WaterHandling.amount(source)>=4 &&
+                (source.getItem() instanceof Canteen || source.getItem() instanceof Drink d && !d.dirty);
         }
         @Override public ItemStack finishUsingItem(ItemStack dry,Level level,LivingEntity user){
             if(!(user instanceof Player player))return dry;
             var other=opposite(player.getUsedItemHand());
             var water=player.getItemInHand(other);
-            if(!usable(water))return dry;
+            if(!accepts(water))return dry;
             if(!level.isClientSide && !player.isCreative()){
-                if(water.getItem() instanceof Canteen)CanteenData.set(water,Canteen.balance(water)-1);
-                else player.setItemInHand(other,WaterHandling.empty(((Drink)water.getItem()).type));
+                String type=water.getItem() instanceof Drink drink?drink.type:"";
+                player.setItemInHand(other,WaterHandling.balance(water,type,WaterHandling.amount(water)-4));
             }
-            ItemStack prepared=new ItemStack(item(result));
+            var prepared=Steeping.start(key,level);
+            player.getCooldowns().addCooldown(water.getItem(),10);
             player.getCooldowns().addCooldown(prepared.getItem(),10);
-            player.getCooldowns().addCooldown(this,10);
-            return ItemUtils.createFilledResult(dry,player,prepared);
+            return prepared;
         }
     }
     static class Drink extends Item {
         final String type;
         final boolean dirty;
         @Override public Component getName(ItemStack stack) {
-            if(!dirty && WaterHandling.fraction(stack)<1)
+            if(!dirty && servedIn==null && WaterHandling.fraction(stack)<1)
                 return super.getName(stack).copy().append(" "+WaterHandling.amount(stack)+"/"+WaterHandling.capacity(type));
             return super.getName(stack);
         }
-        Drink(String type,boolean dirty){super(new Properties().stacksTo(1));this.type=type;this.dirty=dirty;}
+        final String servedIn;
+        Drink(String type,boolean dirty){this(type,dirty,null);}
+        Drink(String type,boolean dirty,String servedIn){
+            super(new Properties().stacksTo(1));
+            this.type=type;
+            this.dirty=dirty;
+            this.servedIn=servedIn;
+        }
         @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.DRINK;}
         @Override public int getUseDuration(ItemStack stack){return 32;}
         @Override public InteractionResultHolder<ItemStack> use(Level level,Player p,InteractionHand hand) {
             Beverage drink=Beverage.find(type);
             if(drink==null){
+                var other=p.getItemInHand(opposite(hand)).getItem();
+                // Let the sachet handle the action even if water is in the main hand.
+                if(other instanceof MealStep || other instanceof Infusion || other instanceof Sealed seal && sachet(seal.result.replace("open_","")))
+                    return InteractionResultHolder.pass(p.getItemInHand(hand));
                 var pour=WaterHandling.pour(p,hand);
                 if(pour!=null)return pour;
             }
@@ -387,22 +487,24 @@ public final class Provisions {
         @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity user) {
             Beverage drink=Beverage.find(type);
             boolean tin=type.startsWith("tin_");
-            String bottle=drink==null?type:drink.glass()?"glass":"plastic";
-            Item empty=item(drink!=null && (drink.sodaCan() || drink==Beverage.ENERGY_DRINK)
-                    ?"empty_soda_can":tin?type:bottle+"_open_bottle");
+            Item empty;
+            if(servedIn!=null)empty=item(servedIn);
+            else if(tin)empty=item(type);
+            else if(drink!=null && (drink.sodaCan() || drink==Beverage.ENERGY_DRINK))empty=item("empty_soda_can");
+            else empty=item((drink==null?type:drink.glass()?"glass":"plastic")+"_open_bottle");
             if(user instanceof ServerPlayer p) {
-                int water=drink!=null?drink.water:WaterHandling.amount(stack);
+                int water=servedIn!=null?Steeping.hydration(stack,level,servedIn,drink==Beverage.TEA)
+                    :drink!=null?drink.water:WaterHandling.amount(stack);
                 Rations.hydrate(p,dirty?1:water);
                 if(dirty)Thirst.dirty(p,CanteenData.risk(stack));
                 if(drink==Beverage.SOUR_MILK)Thirst.contaminate(p,60);
-                if(drink==Beverage.COFFEE)Thirst.caffeinate(p,false);
+                if(drink==Beverage.COFFEE && Steeping.progress(stack,level)>=1)Thirst.caffeinate(p,false);
                 if(drink==Beverage.ENERGY_DRINK)Thirst.caffeinate(p,true);
                 if(drink!=null && drink.food>0)p.getFoodData().eat(drink.food,.25f);
             }
             if(user instanceof Player p) {
                 if(p.isCreative())return stack;
                 if(drink!=null && drink.carton())return ItemStack.EMPTY;
-                if(drink!=null && drink.cup())empty=item("mug");
                 p.getCooldowns().addCooldown(empty,8);
             }
             return new ItemStack(empty);

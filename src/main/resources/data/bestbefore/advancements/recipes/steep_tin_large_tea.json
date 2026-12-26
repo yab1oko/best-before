@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bestbefore:steeping_tin_large_tea"
+            ]
+          }
+        ]
+      }
+    },
+    "crafted": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "bestbefore:steep_tin_large_tea"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material",
+      "crafted"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bestbefore:steep_tin_large_tea"
+    ]
+  }
+}

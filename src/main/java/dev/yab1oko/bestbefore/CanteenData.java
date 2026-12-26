@@ -21,4 +21,16 @@ final class CanteenData {
     static void setRisk(ItemStack stack,int chance) {
         if(chance==0)stack.removeTagKey("WaterRisk");else stack.getOrCreateTag().putInt("WaterRisk",chance);
     }
+    static long deadline(ItemStack stack) {
+        return stack.hasTag()?stack.getTag().getLong("BestBeforeUntil"):0;
+    }
+    static void deadline(ItemStack stack,long at) {
+        stack.getOrCreateTag().putLong("BestBeforeUntil",at);
+    }
+    static int duration(ItemStack stack) {
+        return stack.hasTag()?stack.getTag().getInt("BestBeforeTicks"):0;
+    }
+    static void duration(ItemStack stack,int at) {
+        stack.getOrCreateTag().putInt("BestBeforeTicks",at);
+    }
 }

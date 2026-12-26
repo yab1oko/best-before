@@ -17,9 +17,10 @@ abstract class LegacyStackMixin {
     @ModifyVariable(method = "of", at = @At("HEAD"), argsOnly = true)
     private static CompoundTag bestbefore$readLegacyStack(CompoundTag stack) {
         String id = stack.getString("id");
-        if (LegacyIds.isLegacy(id)) {
+        String current = LegacyIds.currentItem(id);
+        if (!id.equals(current)) {
             CompoundTag copy = stack.copy();
-            copy.putString("id", LegacyIds.current(id));
+            copy.putString("id", current);
             return copy;
         }
         if (!id.equals("cts:tag_slip")) return stack;
@@ -27,10 +28,11 @@ abstract class LegacyStackMixin {
         CompoundTag result = stack;
         for (int i = 0; i < picks.size(); i++) {
             String key = picks.getString(i);
-            if (!LegacyIds.isLegacy(key)) continue;
+            String updated = LegacyIds.currentItem(key);
+            if (key.equals(updated)) continue;
             if (result == stack) result = stack.copy();
             result.getCompound("tag").getList("Pick", Tag.TAG_STRING).set(i,
-                StringTag.valueOf(LegacyIds.current(key)));
+                StringTag.valueOf(updated));
         }
         return result;
     }

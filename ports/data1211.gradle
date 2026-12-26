@@ -8,7 +8,7 @@ def modernData = tasks.register('modernData', Sync) {
             f.path = f.path.replace('/recipes/', '/recipe/').replace('/advancements/', '/advancement/')
                     .replace('/tags/items/', '/tags/item/')
             if (f.path.contains('/recipe/') && !f.path.contains('/advancement/')) {
-                if(f.name.startsWith("boil_") || f.name.startsWith("heat_")){
+                if(f.name.startsWith("boil_") || f.name.startsWith("heat_") || f.name.startsWith("steep_") || f.name.startsWith("reheat_")){
                     f.filter { line -> line.startsWith('  "result": "') ? line.replace('"result": "', '"result": {"id": "').replace('",','"},') : line }
                 } else f.filter { line -> line.startsWith('    "item": "bestbefore:') ? line.replace('"item"', '"id"') : line }
             }

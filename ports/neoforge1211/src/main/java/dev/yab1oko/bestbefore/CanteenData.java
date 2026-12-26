@@ -29,4 +29,16 @@ final class CanteenData {
             if(chance==0)tag.remove("WaterRisk");else tag.putInt("WaterRisk",chance);
         });
     }
+    static long deadline(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getLong("BestBeforeUntil");
+    }
+    static void deadline(ItemStack stack,long at) {
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.putLong("BestBeforeUntil",at));
+    }
+    static int duration(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt("BestBeforeTicks");
+    }
+    static void duration(ItemStack stack,int at) {
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.putInt("BestBeforeTicks",at));
+    }
 }

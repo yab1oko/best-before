@@ -51,6 +51,11 @@ public final class Rations {
             ITEMS.register(name, factory);
             alias(ITEMS, name);
         });
+        LegacyIds.RETIRED.forEach((previous, replacement) -> {
+            var target = ResourceLocation.fromNamespaceAndPath(ID, replacement);
+            ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(ID, previous), target);
+            ITEMS.addAlias(LegacyIds.old(previous), target);
+        });
         alias(EFFECTS, "dysentery");
         alias(EFFECTS, "caffeine");
         bus.addListener(this::payloads);

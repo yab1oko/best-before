@@ -13,11 +13,18 @@ abstract class LegacyRecipeBookMixin {
     @ModifyVariable(method = "loadRecipes", at = @At("HEAD"), argsOnly = true)
     private ListTag bestbefore$recipes(ListTag ids) {
         ListTag result = ids;
-        for (int i = 0; i < ids.size(); i++) {
+        for (int i = ids.size() - 1; i >= 0; i--) {
             String id = ids.getString(i);
-            if (!LegacyIds.isLegacy(id)) continue;
+            String current = LegacyIds.current(id);
+            if (current.equals("bestbefore:mug") || current.equals("bestbefore:mug_tea")
+                    || current.equals("bestbefore:mug_coffee")) {
+                if (result == ids) result = ids.copy();
+                result.remove(i);
+                continue;
+            }
+            if (current.equals(id)) continue;
             if (result == ids) result = ids.copy();
-            result.set(i, StringTag.valueOf(LegacyIds.current(id)));
+            result.set(i, StringTag.valueOf(current));
         }
         return result;
     }

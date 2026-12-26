@@ -32,6 +32,8 @@ final class Canteen extends Item {
 
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
         ItemStack stack=player.getItemInHand(hand);
+        if(player.getItemInHand(Provisions.opposite(hand)).getItem() instanceof Provisions.MealStep)
+            return InteractionResultHolder.pass(stack);
         var pour=WaterHandling.pour(player,hand);
         if(pour!=null)return pour;
         int n=balance(stack);

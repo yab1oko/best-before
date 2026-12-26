@@ -74,6 +74,10 @@ public final class Rations implements ModInitializer {
         });
         Settings.load();
         Provisions.register((name, factory) -> register(name, factory.get()));
+        LegacyIds.RETIRED.forEach((previous, replacement) -> {
+            BuiltInRegistries.ITEM.addAlias(id(previous), id(replacement));
+            BuiltInRegistries.ITEM.addAlias(LegacyIds.old(previous), id(replacement));
+        });
         var tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("food_and_drinks"));
         ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> items.forEach(item -> entries.accept(item)));
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(this::tick));

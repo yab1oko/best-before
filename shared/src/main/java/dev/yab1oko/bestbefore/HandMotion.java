@@ -24,7 +24,7 @@ public final class HandMotion {
     private final MultiBufferSource buffers;
     private final int light;
     private VertexConsumer consumer;
-    private float clock,volume=1;
+    private float clock,volume=1,steep=1;
     private boolean customGlass;
 
     private HandMotion(PoseStack pose, MultiBufferSource buffers, int light) {
@@ -83,7 +83,8 @@ public final class HandMotion {
         boolean flask=name.equals("canteen");
         boolean can=name.startsWith("can_")||name.startsWith("open_can_");
         boolean bar=Provisions.snack(name);
-        boolean packet=bar||name.endsWith("chips")||Provisions.carton(name);
+        boolean sachet=Provisions.sachet(name.replace("open_",""));
+        boolean packet=bar||name.endsWith("chips")||Provisions.carton(name)||sachet;
         if(stack.getItem() instanceof LegacyFood)return false;
         boolean glass=name.replace("open_","").startsWith("glass_");
         boolean closed=stack.getItem() instanceof Provisions.Sealed;
@@ -92,12 +93,12 @@ public final class HandMotion {
         ItemStack other=player.getItemInHand(Provisions.opposite(hand));
         boolean knife=can && Provisions.knife(other);
         boolean active=player.isUsingItem() && player.getUsedItemHand()==hand && player.getUseItem().is(stack.getItem());
-        boolean brewing=stack.getItem() instanceof Provisions.Brew;
-        int duration=brewing?20:closed?(can||packet?20:14):32;
+        boolean brewing=stack.getItem() instanceof Provisions.MealStep;
+        int duration=stack.getItem() instanceof Provisions.Infusion?24:brewing?20:closed?(can||packet?20:14):32;
         float ticks=active?Math.max(0,duration-player.getUseItemRemainingTicks()+partial):0;
         boolean rain=active && stack.getItem() instanceof Provisions.Empty;
         if(rain)ticks=0;
-        float time=closed||brewing?0:ticks;
+        float time=closed||brewing||sachet?0:ticks;
         float opening=closed?smooth(0,5,ticks)*(1-smooth(duration-4,duration,ticks)):0;
         float lift=flask?smooth(6,15,time)*(1-smooth(24,31,time)):smooth(0,10,time)*(1-.45f*smooth(27,32,time));
         boolean snacking=active && other.isEmpty() && scooping(stack);
@@ -117,6 +118,7 @@ public final class HandMotion {
         Snack snack=bar?shape(base):null;
         float scale=bar?(snack==CRACKER?.034f:snack==GRANOLA?.033f:.030f):packet?.027f:can?(large?.032f:.038f):.038f;
         if(flask)scale=.034f;
+        if(sachet)scale=closed?.032f:.035f;
         if(tin)scale=name.startsWith("tin_large")?.032f:.038f;
         if(bar) {
             float eat=snacking?0:nibble(time);
@@ -143,28 +145,65 @@ public final class HandMotion {
             y-=.018f*(1-lift);
             z+=.034f;
         }
-        if(player.isUsingItem() && player.getUseItem().getItem() instanceof Provisions.Brew){
+        float transfer=0;
+        boolean packetSource=false;
+        if(player.isUsingItem() && player.getUseItem().getItem() instanceof Provisions.MealStep step){
             float brew=20-player.getUseItemRemainingTicks()+partial;
-            float meet=pulse(brew,0,9,20);
-            float pour=smooth(4,10,brew)*(1-smooth(13,20,brew));
-            if(active) {
-                x-=side*.243f*meet;
-                y+=.04f*meet;
-                roll-=side*12*meet;
-                tilt=12;
-                time=0;
+            float meet=smooth(0,7,brew)*(1-smooth(15,20,brew));
+            float pour=smooth(4,9,brew)*(1-smooth(13,19,brew));
+            packetSource=step instanceof Provisions.Brew;
+            time=0;
+            if(active==packetSource) {
+                transfer=brew;
+                // Keep the spout above the same point regardless of the vessel's length.
+                float angle=packetSource?127:tin?103:114;
+                float neck=packetSource?2.45f:tin?3:flask?5:glass?3.5f:4.75f;
+                float edge=tin?(name.startsWith("tin_large")?2.9f:1.9f):0;
+                float rad=angle*Mth.DEG_TO_RAD;
+                float dx=scale*(neck*Mth.sin(rad)+edge*Mth.cos(rad));
+                float dy=scale*(edge*Mth.sin(rad)-neck*Mth.cos(rad));
+                x=Mth.lerp(meet,x,side*(.056f+dx+.072f*(1-pour)));
+                y=Mth.lerp(meet,y,.019f+dy);
+                z=Mth.lerp(meet,z,-.646f);
+                roll=Mth.lerp(meet,roll,side*(4+(angle-4)*pour));
+                tilt=Mth.lerp(meet,tilt,0);
+                yaw*=1-meet;
                 tear=smooth(2,7,brew);
             } else {
-                x-=side*.105f*meet;
-                y+=.275f*meet;
-                roll=side*(4+101*pour);
-                tilt=4;
+                x=Mth.lerp(meet,x,side*.037f);
+                y=Mth.lerp(meet,y,-.195f);
+                roll*=1-meet;
+                tilt=Mth.lerp(meet,tilt,21);
             }
         }
-        if(cup(base)){
-            // Keep the open lip visible as the cup rises, then tip it towards the mouth.
-            tilt=29+30*smooth(4,26,time)+2*bite-18*strike;
-            roll=side*(3-lift*8+strike*12);
+        // Hang the filter on the inner side of the hand, clear of the wrist.
+        boolean filter=sachet && !closed && base.equals("tea_bag");
+        if(filter){
+            x-=side*.068f;
+            y+=.016f;
+            roll-=side*9;
+            yaw=-side*8;
+            tilt=3;
+        }
+        float mixing=mixTime(player,partial);
+        if(mixing>0){
+            float meet=smooth(0,7,mixing)*(1-smooth(18,24,mixing));
+            float dip=smooth(6,10,mixing)*(1-smooth(15,19,mixing));
+            if(active){
+                boolean tea=base.equals("tea_bag");
+                x=Mth.lerp(meet,x,side*(tea?-.045f:.026f));
+                float depth=.14f*(1-WaterHandling.fraction(other));
+                y=Mth.lerp(meet,y,.026f)-(tea?(.151f+depth+.017f*Mth.sin(mixing*1.6f))*dip:0);
+                z=Mth.lerp(meet,z,-.62f);
+                tilt=Mth.lerp(meet,tilt,3);
+                roll=Mth.lerp(meet,roll,side*(tea?3:132+7*Mth.sin(mixing*2)));
+            }else{
+                x=Mth.lerp(meet,x,side*.045f);
+                y=Mth.lerp(meet,y,-.19f);
+                z=Mth.lerp(meet,z,-.62f);
+                tilt=Mth.lerp(meet,tilt,24);
+                roll*=1-meet;
+            }
         }
         if(rain) {
             tilt=player.getViewXRot(partial);
@@ -174,6 +213,12 @@ public final class HandMotion {
         HandMotion renderer=new HandMotion(pose,buffers,light);
         renderer.clock=player.tickCount+partial;
         renderer.volume=WaterHandling.fraction(stack);
+        if(transfer>0){
+            renderer.transfer(side,transfer,packetSource?((Provisions.Brew)stack.getItem()).key:null);
+            if(stack.getItem() instanceof Provisions.Drink d)
+                renderer.volume=Math.max(0,renderer.volume-4f*smooth(9,15,transfer)/WaterHandling.capacity(d.type));
+        }
+        renderer.steep=Steeping.progress(stack,player.level());
         float lid=closed?lidAngle(ticks,knife):111;
         float uncap=closed?smooth(5,12,ticks):1;
         var rotation=new org.joml.Quaternionf().rotateZ(roll*Mth.DEG_TO_RAD)
@@ -191,10 +236,14 @@ public final class HandMotion {
         }
         if(flask){palmX=5.1f;palmY=-3.6f;}
         if(!can&&!tin&&!packet&&!flask){
-            palmX=(base.equals("milk")||base.equals("sour_milk"))||cup(base)?3.92f:sodaCan(base)?3.04f:3.47f;
-            palmY=cup(base)?-2.6f:glass?-3.2f:sodaCan(base)?-5.06f:-3.85f;
+            palmX=(base.equals("milk")||base.equals("sour_milk"))?3.92f:sodaCan(base)?3.04f:3.47f;
+            palmY=glass?-3.2f:sodaCan(base)?-5.06f:-3.85f;
         }
         if(Provisions.carton(base)){palmX=4.2f;palmY=-5.4f;}
+        if(sachet){
+            palmX=filter?3.48f+.48f*(1-smooth(0,7,mixing)):3.2f;
+            palmY=filter?2.95f:-2.7f;
+        }
         Vector3f grip=new Vector3f(side*palmX,palmY,packet?-.45f:.74f).mul(scale).rotate(rotation).add(x,y,z);
         if(!packet)grip.x+=side*(.015f+.075f*lift);
         renderer.arm(player,right,grip,bar?side*15:0);
@@ -234,6 +283,8 @@ public final class HandMotion {
             } else if(Provisions.carton(base) && !base.endsWith("_food") && !base.equals("paprika_chips")) {
                 float angle=tear*2.35f;
                 target=new Vector3f(-side*1.35f,5+2*Mth.sin(angle),2-2*Mth.cos(angle));
+            } else if(sachet) {
+                target=new Vector3f(-side*(2.25f+tear*1.5f),2.65f+tear*1.7f,.1f);
             } else if(packet) {
                 target=new Vector3f(-side*(r*.54f+tear*r),6+tear*2,.4f);
             } else if(Beverage.hasTab(base)) {
@@ -256,21 +307,20 @@ public final class HandMotion {
                 renderer.soda(base,closed,ticks);
             else if(base.equals("paprika_chips"))renderer.packet(base,tear,time);
             else if(Provisions.carton(base))renderer.carton(base,tear,time,side);
-            else if(mug(base))renderer.mug(base,ticks);
-            else if(packetIngredient(stack))renderer.pack(base,0);
-            else if(brewing)renderer.pack(base,active?tear:0);
+            else if(sachet)renderer.sachet(base,closed,tear,side,mixing);
+            else if(stack.getItem() instanceof Provisions.Brew)renderer.pack(base,active?tear:0);
             else if(custom!=null || tin || flask || Beverage.find(base)!=null) {
                 Spring spring=SPRINGS[right?0:1];
                 spring.update(player,partial,tilt,roll);
                 Vector3f n=new Vector3f(0,1,0);
-                if(cup(base)){
-                    // The view model angles the cup towards the camera to reveal the lip.
+                if(tin){
+                    // The view model angles cans towards the camera to reveal the lip.
                     // Subtract that presentation angle before applying gravity and inertia.
                     n.rotateZ(-roll*Mth.DEG_TO_RAD).rotateX((27-tilt)*Mth.DEG_TO_RAD).rotateY(-yaw*Mth.DEG_TO_RAD);
                     n.add(spring.x*.65f,0,spring.z*.65f).normalize();
                 } else n.rotate(rotation.conjugate()).add(spring.x,0,spring.z).normalize();
                 if(custom!=null)renderer.scriptedBottle(custom,time,side,n);
-                else if(tin)renderer.tin(name,time,n);
+                else if(tin)renderer.tin(name,time,n,player,mixing,side,false);
                 else renderer.vessel(base,flask?Canteen.balance(stack):0,flask?flaskTime(player,partial,ticks):ticks,closed,side,n);
             }
             else if(bar) renderer.wrapper(base,tear,time,side);
@@ -282,6 +332,7 @@ public final class HandMotion {
                 renderer.bottle(glass,name.endsWith("_water"),time,spring,yaw,tilt,roll,
                     name.contains("dirty"),closed,uncap,side,ticks);
             }
+            renderer.heldSteam(stack,player,time,small(base),side,false);
         } finally { pose.popPose(); }
         return true;
     }
@@ -312,20 +363,17 @@ public final class HandMotion {
         try {return (boolean)RFP.invoke(null);}catch(ReflectiveOperationException ignored){return false;}
     }
     private static String heldName(ItemStack stack,BestBefore.Bottle bottle) {
+        if(stack.getItem() instanceof Steeping pending)return pending.result;
+        if(stack.getItem() instanceof Provisions.LoadedMeal meal)return meal.key;
         if(bottle!=null)return bottle.type()+"_open_bottle";
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().replace("hot_can_","open_can_");
     }
     private static boolean ours(ItemStack stack) {
         return !stack.isEmpty() && (BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("bestbefore") || BestBefore.bottle(stack)!=null);
     }
-    private static boolean mug(String name){
-        return name.equals("mug") || name.equals("mug_tea") || name.equals("mug_coffee");
-    }
-    private static boolean cup(String name){
-        return mug(name) || name.equals("tea") || name.equals("coffee");
-    }
-    private static boolean packetIngredient(ItemStack stack){
-        return stack.getItem() instanceof Provisions.MugPart part && part.packet;
+    private static float mixTime(AbstractClientPlayer player,float partial){
+        return player.isUsingItem() && player.getUseItem().getItem() instanceof Provisions.Infusion
+            ?elapsed(player,partial):0;
     }
     private static boolean small(String name) {
         return Provisions.smallCan(name);
@@ -333,14 +381,14 @@ public final class HandMotion {
     // When the other hand is brewing, open the flask before it tilts and
     // close it on the way back. Only use the lid phase of the sip animation.
     private static float flaskTime(AbstractClientPlayer player,float partial,float sipTime){
-        if(!player.isUsingItem() || !(player.getUseItem().getItem() instanceof Provisions.Brew))return sipTime;
+        if(!player.isUsingItem() || !(player.getUseItem().getItem() instanceof Provisions.LoadedMeal))return sipTime;
         float progress=elapsed(player,partial);
         return Math.min(7,Math.min(progress,20-progress)*1.4f);
     }
 
     private static float elapsed(AbstractClientPlayer p,float partial) {
         ItemStack used=p.getUseItem();
-        int duration=used.getItem() instanceof Provisions.Brew?20:used.getItem() instanceof Provisions.Sealed seal?(seal.can||seal.packet?20:14):32;
+        int duration=used.getItem() instanceof Provisions.Infusion?24:used.getItem() instanceof Provisions.MealStep?20:used.getItem() instanceof Provisions.Sealed seal?(seal.can||seal.packet?20:14):32;
         return Mth.clamp(duration-p.getUseItemRemainingTicks()+partial,0,duration);
     }
     public static void posePlayer(net.minecraft.client.model.PlayerModel<?> model,AbstractClientPlayer p,float partial) {
@@ -406,15 +454,16 @@ public final class HandMotion {
         boolean soda=sodaCan(base),small=small(base)||base.startsWith("tin_small"),big=largeCan(base);
         boolean pack=base.endsWith("chips")||Provisions.carton(base);
         boolean bar=Provisions.snack(base),flask=base.equals("canteen");
-        boolean coffee=cup(base),milk=(base.equals("milk")||base.equals("sour_milk"));
+        boolean milk=(base.equals("milk")||base.equals("sour_milk"));
         boolean brewing=held.getItem() instanceof Provisions.Brew;
-        boolean dry=packetIngredient(held) || (brewing && !coffee);
+        boolean dry=Provisions.sachet(base) || brewing;
+        boolean filter=!closed && base.equals("tea_bag");
         float scale=pack?.485f:bar?.535f:big||flask?.56f:.64f;
         float width=pack?4:bar?shape(base).w*.5f:big||flask?3:small||dry?2.5f:
-                base.equals("energy_drink")?1.5f:can||tin||soda||milk||coffee?2:1.55f;
+                base.equals("energy_drink")?1.5f:can||tin||soda||milk?2:1.55f;
         float top=pack?5:bar?shape(base).h*.5f:small?1:can||tin||dry?3:soda?3.5f:
-                flask?5:coffee?2:milk?4.7f:base.startsWith("glass")?4.5f:5.5f;
-        float across=1+scale*width-.18f;
+                flask?5:milk?4.7f:base.startsWith("glass")?4.5f:5.5f;
+        float across=1+scale*(filter?1.69f:width)-.18f;
         float along=8.94f;
         float height=small?.82f:bar?1.38f:pack?1.16f:.96f;
         float yaw=side*(pack?-.185f:big||flask?-.09f:-.035f);
@@ -422,12 +471,23 @@ public final class HandMotion {
         float pitch=.92f+side*.105f*walk;
         float tilt=small?-.16f:pack||bar?-.22f:-.13f;
         float reach=0,pullPitch=0,pullYaw=0,bite=0;
-        if(p.isUsingItem() && p.getUseItem().getItem() instanceof Provisions.Brew){
+        if(p.isUsingItem() && p.getUseItem().getItem() instanceof Provisions.MealStep){
             float progress=elapsed(p,partial);
             float converge=pulse(progress,0,10,20);
-            pitch+=converge*(brewing?.08f:.53f);
+            pitch+=converge*(tin && !base.endsWith("_water")?.08f:.53f);
             yaw+=side*converge*.3f;
-            tilt+=brewing?0:1.55f*converge;
+            tilt+=tin && !base.endsWith("_water")?0:1.75f*converge;
+            t=0;
+        }
+        float mix=mixTime(p,partial);
+        if(mix>0){
+            float meet=smooth(0,7,mix)*(1-smooth(18,24,mix));
+            float dip=smooth(6,10,mix)*(1-smooth(15,19,mix));
+            float depth=1-WaterHandling.fraction(p.getItemInHand(Provisions.opposite(p.getUsedItemHand())));
+            float raise=filter?1.76f-(.39f+.32f*depth)*dip:1.83f;
+            pitch=Mth.lerp(meet,pitch,dry?raise:1.04f);
+            yaw=Mth.lerp(meet,yaw,side*(filter?.372f:dry?.31f:.22f));
+            tilt*=1-meet;
             t=0;
         }
         if(t>0){
@@ -438,7 +498,7 @@ public final class HandMotion {
                     ?p.getOffhandItem().isEmpty():p.getMainHandItem().isEmpty();
             boolean scoop=!closed && (can||scooping(held)) && free;
             if(closed || scoop){
-                int duration=scoop?32:can||pack||bar?20:14;
+                int duration=scoop?32:can||pack||bar||dry?20:14;
                 float lift=smooth(0,5,t)*(1-smooth(duration-5,duration,t));
                 pitch=Mth.lerp(lift,pitch,1.14f+headPitch*-.14f);
                 yaw=Mth.lerp(lift,yaw,side*(pack?.07f:.18f)-headYaw*.12f);
@@ -520,6 +580,7 @@ public final class HandMotion {
         HandMotion renderer=new HandMotion(pose,buffers,light);
         renderer.clock=p.tickCount+partial;
         renderer.volume=WaterHandling.fraction(stack);
+        renderer.steep=Steeping.progress(stack,p.level());
         pose.pushPose();
         try {
             // Recover arm-local axes from ItemInHandLayer, whose translation is
@@ -529,11 +590,11 @@ public final class HandMotion {
             pose.translate(side*(1+grip.across)/16,(grip.height-2)/16,(grip.along-10)/16);
             pose.mulPose(Axis.XP.rotation(grip.pitch-Mth.HALF_PI-grip.tilt));
             pose.scale(grip.scale,grip.scale,grip.scale);
-            float tear=closed?smooth(6,15,t):1,time=closed?0:t;
+            float tear=closed?smooth(6,15,t):1,time=closed || stack.getItem() instanceof Provisions.MealStep?0:t;
             Vector3f normal=new Vector3f(0,1,0).rotateX(grip.tilt);
             if(custom!=null)renderer.scriptedBottle(custom,time,side,normal);
             else if(sodaCan(base))renderer.soda(base,closed,t);
-            else if(base.startsWith("tin_"))renderer.tin(base,time,normal);
+            else if(base.startsWith("tin_"))renderer.tin(base,time,normal,p,mixTime(p,partial),side,true);
             else if(base.startsWith("can_")){
                 boolean knife=Provisions.knife(p.getItemInHand(Provisions.opposite(p.getUsedItemHand())));
                 // Tuck the lid away from the face when the other hand is occupied.
@@ -541,8 +602,11 @@ public final class HandMotion {
                 renderer.can(base,time,closed?lidAngle(t,knife):111+fold,true);
             } else if(base.endsWith("chips"))renderer.packet(base,tear,time);
             else if(Provisions.carton(base))renderer.carton(base,tear,time,side);
-            else if(mug(base))renderer.mug(base,t);
-            else if(packetIngredient(stack))renderer.pack(base,0);
+            else if(Provisions.sachet(base)){
+                if(!closed && base.equals("instant_coffee"))
+                    pose.mulPose(Axis.ZP.rotationDegrees(side*135*smooth(0,7,t)*(1-smooth(18,24,t))));
+                renderer.sachet(base,closed,tear,side,mixTime(p,partial));
+            }
             else if(stack.getItem() instanceof Provisions.Brew)renderer.pack(base,active?smooth(2,7,t):0);
             else if(base.equals("canteen")||Beverage.find(base)!=null)
                 renderer.vessel(base,base.equals("canteen")?Canteen.balance(stack):0,
@@ -550,6 +614,7 @@ public final class HandMotion {
             else if(Provisions.snack(base))renderer.wrapper(base,closed?smooth(5,16,t):1,time,side);
             else renderer.bottle(base.startsWith("glass"),base.endsWith("_water"),time,
                 new Spring(),0,-grip.tilt*Mth.RAD_TO_DEG,0,name.contains("dirty"),closed,smooth(5,12,t),side,t);
+            renderer.heldSteam(stack,p,time,small(base),side,true);
         }finally{pose.popPose();}
         return true;
     }
@@ -887,7 +952,9 @@ public final class HandMotion {
         texture(name+"_food");
         float top=big?1.75f:1.96f;
         boolean compact=name.equals("can_condensed_milk")||name.equals("can_peanut_butter")||Provisions.bowl(name.substring(4));
-        flat(r,top-eaten*(top+2.75f),0,0,compact?.25f:1,0xffffff);
+        float rise=.62f*(1-steep);
+        int tint=steep<1 ? (int)(192+63*steep)*0x010101 : 0xffffff;
+        flat(r,top-rise-eaten*(top+2.75f),0,0,compact?.25f:1,tint);
         if(Provisions.bowl(name.substring(4)))return;
         lid(name,third,pop,r,3.001f,big?w:.5f,big?.375f:.25f,w);
     }
@@ -970,7 +1037,7 @@ public final class HandMotion {
         Beverage beverage=Beverage.find(base);
         float cap=flask?smooth(1,7,t)*(1-smooth(25,32,t)):smooth(4,12,t);
         float drink=sealed?0:flask?smooth(16,24,t):smooth(10,30,t);
-        if(!flask && !beverage.carton() && !beverage.cup()){
+        if(!flask && !beverage.carton()){
             boolean glass=beverage.glass();
             if(drink<1) {
                 float surface=liquid(glass,normal,(beverage.fizzy()?.81f:.63f)*(1-drink),false,beverage.color);
@@ -990,11 +1057,6 @@ public final class HandMotion {
             fluidColor=sips<0?0x77865c:0x238bda;
             fluidAlpha=148;
             boxLiquid(2.91f,3.91f,1.90f,normal,(Math.abs(sips)-drink)*.235f);
-        }
-        if(!flask && beverage.cup()){
-            cupBody(base,false);
-            cupLiquid(beverage,normal,sealed?0:1-drink);
-            return;
         }
         texture(base);
         var parts=flask?VesselMesh.CANTEEN:VesselMesh.MILK;
@@ -1019,46 +1081,100 @@ public final class HandMotion {
             pose.popPose();
         }
     }
-    private void mug(String name,float ticks){
-        boolean empty=name.equals("mug");
-        Beverage drink=name.equals("mug_coffee")?Beverage.COFFEE:Beverage.TEA;
-        cupBody(drink.id(),empty);
-        if(empty)return;
-        float fill=smooth(6,17,ticks);
-        if(drink==Beverage.TEA){
-            // The sachet starts above the rim, then settles into the water.
+    // Render the same folded paper and label in the inventory and in both hand views.
+    private void model(String key){
+        pose.pushPose();
+        pose.scale(16,16,16);
+        var mc=net.minecraft.client.Minecraft.getInstance();
+        mc.getItemRenderer().renderStatic(new ItemStack(Provisions.item(key)),net.minecraft.world.item.ItemDisplayContext.NONE,
+            light,OverlayTexture.NO_OVERLAY,pose,buffers,mc.level,0);
+        pose.popPose();
+    }
+
+    private void sachet(String base,boolean sealed,float tear,int side,float mixing){
+        if(!sealed){
             pose.pushPose();
-            pose.translate(0,1.5f-1.6f*fill,0);
-            pose.scale(.5f,.5f,.5f);
-            pack("tea_bag",0);
+            if(base.equals("tea_bag")){
+                // At release the can takes over rendering the filter, including its string.
+                if(mixing>=14){pose.popPose();return;}
+                // A light swing about the label settles when the paper enters the water.
+                float dip=smooth(6,10,mixing)*(1-smooth(15,19,mixing));
+                float swing=(2.6f*Mth.sin(clock*.16f)+4f*Mth.sin(mixing*.55f))*(1-dip);
+                pose.translate(0,2.57f,0);
+                pose.mulPose(Axis.ZP.rotationDegrees(side*swing));
+                pose.mulPose(Axis.YP.rotationDegrees(side*7*Mth.sin(clock*.10f)));
+                pose.translate(0,-2.57f,0);
+            }
+            model("open_"+base);
             pose.popPose();
-        }else{
-            texture("instant_coffee");
-            cupFloor(-1.5f,3,3,9,0xffffff);
+            return;
         }
-        cupLiquid(drink,new Vector3f(0,1,0),fill);
+        pack(base,tear);
     }
 
-    private void cupBody(String texture,boolean plain){
-        texture(texture);
-        box(VesselMesh.CUP[0],plain);
-        // Keep a visible inside bottom even after the last sip.
-        cupFloor(-1.92f,11,14,15,0x897d72);
+    private void liquidTint(String name,AbstractClientPlayer player,float mixing){
+        boolean tea=name.endsWith("tea"),coffee=name.endsWith("coffee");
+        float brew=tea||coffee?.17f+.83f*steep:0;
+        if(mixing>0 && player.getUseItem().getItem() instanceof Provisions.Infusion ingredient){
+            tea=ingredient.flavor==Beverage.TEA;
+            brew=.17f*smooth(8,19,mixing);
+        }
+        int target=tea?0xe58126:0x754028;
+        fluidColor=0;
+        for(int i=0;i<24;i+=8)
+            fluidColor|=(int)Mth.lerp(brew,(0x398dfa>>i)&255,(target>>i)&255)<<i;
+        fluidAlpha=220+(int)(30*brew);
     }
 
-    private void cupFloor(float y,int u,int v,int endV,int tint){
-        float x=1.5f,l=u/32f,r=(u+6)/32f,a=v/32f,b=endV/32f;
-        vertex(-x,y,-x,l,a,tint,255);
-        vertex(-x,y, x,l,b,tint,255);
-        vertex( x,y, x,r,b,tint,255);
-        vertex( x,y,-x,r,a,tint,255);
+    private void grounds(AbstractClientPlayer player,float mixing,float surface){
+        if(mixing<7 || mixing>18 || !(player.getUseItem().getItem() instanceof Provisions.Infusion ingredient)
+                || ingredient.flavor!=Beverage.COFFEE)return;
+        texture("instant_coffee");
+        for(int j=0;j<8;j++){
+            float phase=(mixing-7+j*.39f)%3/3f;
+            if(mixing-7<3*phase || mixing-15>3*phase)continue;
+            pose.pushPose();
+            pose.translate(.24f*Mth.sin(j*3.4f),surface+2.55f*(1-phase*phase),.28f*Mth.cos(j*2.7f));
+            pose.mulPose(Axis.YP.rotationDegrees(47*j));
+            panel(.21f,.23f,0,1,3,1,j%2==0?0xb68653:0xffffff,1);
+            pose.popPose();
+        }
     }
 
-    private void cupLiquid(Beverage drink,Vector3f normal,float fill){
-        if(fill<=0)return;
-        fluidColor=drink==Beverage.TEA?0xe58126:0x754028;
-        fluidAlpha=250;
-        boxLiquid(1.495f,1.96f,1.495f,normal,.88f*fill,true);
+    // A short ballistic path from the opening down into the can. Its head and tail
+    // travel separately so the last droplets keep falling as the bottle lifts away.
+    private void transfer(int side,float t,String packet){
+        if(t<8.8f || t>16.6f)return;
+        if(packet!=null){
+            texture("can_"+packet+"_food");
+            for(int i=0;i<15;i++){
+                float u=(t-8.8f-i*.3f)/3.3f;
+                if(u<0 || u>1)continue;
+                float x=side*(.056f-.105f*u)+.022f*Mth.sin(i*2.7f);
+                float y=.019f-.22f*u*u;
+                float w=i%3==0?.011f:.007f;
+                float s=(1+i%6)/32f,v=(1+i*3%6)/32f;
+                float z=-.642f+i*.0004f;
+                vertex(x-w,y-w,z,s,v,0xffffff,255);
+                vertex(x+w,y-w,z,s+.03f,v,0xffffff,255);
+                vertex(x+w,y+w,z,s+.03f,v+.03f,0xffffff,255);
+                vertex(x-w,y+w,z,s,v+.03f,0xffffff,255);
+            }
+            return;
+        }
+        consumer=buffers.getBuffer(RenderType.entityTranslucent(new ResourceLocation("minecraft","textures/block/white_concrete.png")));
+        for(int i=0;i<16;i++){
+            float a=Math.max(i/16f,(t-13.2f)/3.25f),b=Math.min((i+1)/16f,(t-8.8f)/3.25f);
+            if(a>=b)continue;
+            float x=side*(.056f-.098f*a),x1=side*(.056f-.098f*b);
+            float y=.019f-.209f*a*a,y1=.019f-.209f*b*b;
+            float w=.0105f-.003f*a;
+            int color=(i-(int)(3*t))%5==0?0x90dafa:0x5baded;
+            vertex(x-w,y,-.646f,.1f,.1f,color,170);
+            vertex(x1-w,y1,-.646f,.1f,.4f,color,170);
+            vertex(x1+w,y1,-.646f,.4f,.4f,color,170);
+            vertex(x+w,y,-.646f,.4f,.1f,color,170);
+        }
     }
 
     private void pack(String name,float torn){
@@ -1068,6 +1184,7 @@ public final class HandMotion {
         pose.translate(0,-.25f,0);pose.scale(1,11/12f,1);
         box(VesselMesh.PACKET[0]);
         pose.popPose();
+        if(torn>=1)return;
         pose.pushPose();
         pose.translate(-2.5f,2.52f,0);
         pose.mulPose(Axis.ZP.rotationDegrees(68*torn));
@@ -1076,35 +1193,14 @@ public final class HandMotion {
         pose.popPose();
     }
 
-    // Only the single-texel rim belongs to the in-hand mesh. The middle of the
-    // top UV is the static inventory illustration, not part of the cup.
-    private void cupLip(){
-        for(int i=0;i<4;i++){
-            // Miter the four strips so their corners meet without overlap.
-            vertex(-2,2,2,10/32f,14/32f,0xffffff,255);
-            vertex(2,2,2,18/32f,14/32f,0xffffff,255);
-            vertex(1.5f,2,1.5f,17/32f,15/32f,0xffffff,255);
-            vertex(-1.5f,2,1.5f,11/32f,15/32f,0xffffff,255);
-            float v=14.5f/32;
-            vertex(-1.5f,2,1.5f,11/32f,v,0xeee8df,255);
-            vertex(1.5f,2,1.5f,17/32f,v,0xeee8df,255);
-            vertex(1.5f,-2,1.5f,17/32f,v,0x776659,255);
-            vertex(-1.5f,-2,1.5f,11/32f,v,0x776659,255);
-            pose.mulPose(Axis.YP.rotationDegrees(90));
-        }
-    }
-
-    private void box(VesselMesh.Box b){box(b,false);}
-    private void box(VesselMesh.Box b,boolean plainCup){
+    private void box(VesselMesh.Box b){
         pose.pushPose();
         pose.translate(b.x(),b.y(),b.z());
         float w=b.w()/2,h=b.h()/2,d=b.d()/2;
         int[] uv=b.coords();
         for(int i=0;i<6;i++) {
-            if(i==4 && b==VesselMesh.CUP[0]){cupLip();continue;}
             float u=uv[4*i]/32f,v=uv[4*i+1]/32f,r=uv[4*i+2]/32f,s=uv[4*i+3]/32f;
             if(i<4) {
-                if(plainCup){u=8/32f;r=16/32f;}
                 float x=i%2==0?w:d,z=i%2==0?d:w;
                 int c=i%2==0?0xffffff:0xd9d9d9;
                 vertex(-x,-h,z,u,s,c,255);vertex(x,-h,z,r,s,c,255);
@@ -1146,7 +1242,121 @@ public final class HandMotion {
     }
     private static final int[][] BOX_FACES={{0,1,5,4},{2,6,7,3},{0,2,3,1},{4,5,7,6},{0,4,6,2},{1,3,7,5}};
 
-    private void tin(String name,float time,Vector3f normal){
+    // A folded paper filter rests just below the surface. Its string passes over the rim.
+    private void teaFilter(float radius,float surface,int side,boolean third) {
+        texture("tea_filter");
+        pose.pushPose();
+        if(third)pose.mulPose(Axis.YP.rotationDegrees(180));
+        float x=-side*radius*.32f, z=radius*.11f;
+        float top=surface+.54f, bottom=Math.max(-2.87f,top-1.95f);
+        pose.pushPose();
+        pose.translate(x,(top+bottom)*.5f,z);
+        pose.mulPose(Axis.XP.rotationDegrees(-24));
+        for(int half=0;half<2;half++){
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(half==0?22.5f:-22.5f));
+            pose.translate(half==0?-.47f:.47f,0,0);
+            panel(.94f,top-bottom,0,2+5*half,2,12,0xe4c89e,5);
+            pose.popPose();
+        }
+        pose.popPose();
+        float fx=x+side*.36f, edge=radius+.065f;
+        thread(x,top,z-.35f,fx,3.075f,radius-.24f);
+        thread(fx,3.075f,radius-.24f,fx,3.075f,edge);
+        thread(fx,3.075f,edge,fx,2.19f,edge+.04f);
+        pose.translate(fx,1.66f,edge+.05f);
+        pose.mulPose(Axis.ZP.rotationDegrees(5*side+2*Mth.sin(clock*.16f)));
+        panel(1.43f,1.19f,0,22,2,5,0xffffff,6);
+        pose.popPose();
+    }
+
+    private void thread(float x,float y,float z,float x1,float y1,float z1) {
+        float u=15.5f/32,v=3.5f/32,w=.048f;
+        vertex(x-w,y,z,u,v,0xffedc4,255);
+        vertex(x+w,y,z,u,v,0xffedc4,255);
+        vertex(x1+w,y1,z1,u,v,0xffedc4,255);
+        vertex(x1-w,y1,z1,u,v,0xffedc4,255);
+    }
+
+    // The small white disc from the vanilla particles gives the overlapping lobes
+    // a pixel edge. No additional texture or particle registration is needed.
+    private static final ResourceLocation VAPOUR = new ResourceLocation("minecraft","textures/particle/explosion_2.png");
+
+    public static void droppedSteam(net.minecraft.world.entity.item.ItemEntity entity, float partial,
+                                    PoseStack pose,MultiBufferSource buffers,int light){
+        ItemStack stack=entity.getItem();
+        float heat=Steeping.warmth(stack,entity.level());
+        if(heat<=0)return;
+        var model=net.minecraft.client.Minecraft.getInstance().getItemRenderer()
+                .getModel(stack,entity.level(),null,entity.getId());
+        var ground=model.getTransforms().getTransform(net.minecraft.world.item.ItemDisplayContext.GROUND);
+        // Follow the dropped model's actual bob and ground transform, including the shallow tins.
+        float bob=.1f+.1f*Mth.sin((entity.getAge()+partial)*.1f+entity.bobOffs);
+        float scale=ground.scale.y()/16;
+        boolean shallow=small(heldName(stack,null).replace("open_",""));
+        HandMotion renderer=new HandMotion(pose,buffers,light);
+        renderer.clock=entity.tickCount+partial;
+        pose.pushPose();
+        pose.translate(0,bob+ground.translation.y()+4*scale,0);
+        pose.scale(scale,scale,scale);
+        renderer.steam(heat,shallow?-.4f:1,entity.getId(),true);
+        pose.popPose();
+    }
+
+    private void heldSteam(ItemStack stack,AbstractClientPlayer player,float time,boolean shallow,int side,boolean third) {
+        float heat=Steeping.warmth(stack,player.level())*(1-smooth(1,8,time));
+        if(heat<=0)return;
+        float surface=shallow?.4f:1.9f;
+        if(stack.getItem() instanceof Provisions.Drink)surface=4.62f*volume-2.86f;
+        steam(heat,surface,player.getId()*2+(side==1?1:0),third);
+    }
+
+    // Stagger births evenly, but give each puff its own origin, lifetime and drift.
+    // Reconstruct from the clock so a render pass never spawns duplicate particles.
+    private void steam(float heat,float surface,int seed,boolean world) {
+        pose.pushPose();
+        pose.translate(0,surface,0);
+        pose.mulPose(pose.last().pose().getUnnormalizedRotation(new org.joml.Quaternionf()).conjugate());
+        consumer=buffers.getBuffer(RenderType.entityTranslucent(VAPOUR));
+        float pitch=world ? net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getXRot()*Mth.DEG_TO_RAD : 0;
+        float up=Mth.cos(pitch),toward=Mth.sin(pitch);
+        // Retain a readable plume while hot, then let the final wisps fade to zero.
+        float strength=smooth(0,.44f,heat)*(.72f+.28f*heat);
+        float t=clock+(seed&31)*2.71f;
+        int latest=Mth.floor(t/7);
+        for(int i=latest-4;i<=latest;i++){
+            int bits=(int)Mth.getSeed(seed,i,31);
+            float life=28+(bits&7);
+            float age=(t-i*7)/life;
+            if(age>=1)continue;
+            float fade=smooth(0,.19f,age)*(1-smooth(.32f,1,age));
+            int alpha=(int)(fade*strength*(world?88:62));
+            if(alpha<2)continue;
+            float side=(bits&8)==0?-1:1;
+            float start=((bits>>>4&255)/255f-.5f)*2.25f;
+            float drift=side*(.4f+(bits>>>12&15)*.055f);
+            float rise=age*(3.25f+2.25f*strength)*(.85f+(bits>>>16&15)*.02f);
+            float x=start+drift*age+.19f*Mth.sin(age*5.2f+(bits>>>20&7));
+            float y=rise*up;
+            float z=rise*toward+((bits>>>23&15)-7)*.035f;
+            float r=(.225f+.74f*age)*(.84f+.02f*(bits>>>27&15))*(world?1.14f:1);
+            // A denser centre spreads into two uneven, translucent edges.
+            vapour(x,y,z,r*.84f,r,alpha);
+            vapour(x+side*r*.68f,y+r*.24f,z+.008f,r*.76f,r*.7f,alpha*2/3);
+            vapour(x-side*r*(.46f+.42f*age),y-r*.34f,z+.016f,r*.76f,r*.57f,alpha/2);
+        }
+        pose.popPose();
+    }
+
+    private void vapour(float x,float y,float z,float w,float h,int alpha){
+        float u=11/32f,v=21/32f;
+        vertex(x-w,y-h,z,u,v,0xfffcf6,alpha);
+        vertex(x+w,y-h,z,v,v,0xfffcf6,alpha);
+        vertex(x+w,y+h,z,v,u,0xfffcf6,alpha);
+        vertex(x-w,y+h,z,u,u,0xfffcf6,alpha);
+    }
+
+    private void tin(String name,float time,Vector3f normal,AbstractClientPlayer player,float mixing,int side,boolean third){
         boolean tiny=name.startsWith("tin_small"),big=name.startsWith("tin_large");
         float r=big?3:2,h=3;
         if(tiny){
@@ -1155,13 +1365,44 @@ public final class HandMotion {
             return;
         }
         metalShell(big?"tin_large":"tin_medium",big);
-        if(name.endsWith("_water") && time<30) {
-            fluidColor=name.contains("dirty")?0x79a67b:0x398dfa;
-            fluidAlpha=220;
-            boxLiquid(r-.025f,h-.04f,r-.025f,normal,volume*.77f*(1-smooth(7,30,time)));
+        float action=20-player.getUseItemRemainingTicks()+clock-(int)clock;
+        if((name.equals("tin_medium") || name.equals("tin_large")) && player.isUsingItem()
+                && player.getUseItem().getItem() instanceof Provisions.Brew packet && action>10){
+            texture("can_"+packet.key+"_food");
+            flat(r,Mth.lerp(smooth(10,17,action),-2.85f,-.45f),0,0,.25f,0xb9b9b9);
+            return;
+        }
+        String food=name.substring(name.lastIndexOf('_')+1);
+        if(Provisions.bowl(food)){
+            float stage=steep;
+            if(stage==0 && player.isUsingItem() && player.getUseItem().getItem() instanceof Provisions.LoadedMeal)
+                stage=.42f*smooth(10,17,action);
+            float top=Mth.lerp(stage,-.45f,big?1.75f:1.92f);
+            float eaten=.28f*smooth(11,15,time)+.34f*smooth(18,22,time)+.38f*smooth(25,31,time);
+            texture("can_"+food+"_food");
+            flat(r,top-eaten*(top+2.75f),0,0,.25f,(int)(185+70*stage)*0x010101);
+            if(stage>0 && stage<1){
+                fluidColor=0x75bcef;
+                fluidAlpha=65;
+                boxLiquid(r-.025f,h-.04f,r-.025f,new Vector3f(0,1,0),(top+h+.12f)/(2*h),true);
+            }
+            return;
+        }
+        boolean hot=name.endsWith("_tea") || name.endsWith("_coffee");
+        if((name.endsWith("_water") || hot) && time<30) {
+            liquidTint(name,player,mixing);
+            if(name.contains("dirty"))fluidColor=0x79a67b;
+            float amount=volume*.77f*(1-smooth(7,30,time));
+            boxLiquid(r-.025f,h-.04f,r-.025f,normal,amount,true);
+            grounds(player,mixing,2*h*amount-h);
+        }
+        boolean placing=mixing>=14 && player.getUseItem().getItem() instanceof Provisions.Infusion ingredient
+                && ingredient.flavor==Beverage.TEA;
+        if(name.endsWith("_tea") || placing) {
+            float surface=2*h*volume*.77f*(1-smooth(7,30,time))-h;
+            teaFilter(r,Math.max(-2.2f,surface),side,third);
         }
     }
-
 
     private void bottle(boolean glass,boolean full,float time,Spring spring,float yaw,float tilt,float roll,boolean dirty,boolean closed,float uncap,int side,float ticks) {
         float[][] mesh=glass?BottleMesh.GLASS:BottleMesh.PLASTIC;

@@ -7,6 +7,9 @@
     "FoodHeldMixin",
     "FoodCrumbsMixin",
     "ScoopMixin",
+    "MealTooltipMixin",
+    "DroppedSteamMixin",
+    "UprightMealMixin",
     "WaterBottleTintMixin"
   ],
   "injectors": {
@@ -23,6 +26,7 @@
     "LegacyStatsMixin",
     "SourceBottleMixin",
     "ConsumptionMixin",
+    "CampfireMealMixin",
     "RecipeToggleMixin",
     "SuppliesMixin"
   ]

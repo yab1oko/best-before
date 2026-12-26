@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bestbefore:steeping_open_can_oatmeal"
+            ]
+          }
+        ]
+      }
+    },
+    "crafted": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "bestbefore:steep_oatmeal"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material",
+      "crafted"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bestbefore:steep_oatmeal"
+    ]
+  }
+}

@@ -14,6 +14,12 @@ final class Settings {
     float dehydrationDamage = 1;
     int riverRisk = 40, swampRisk = 100, defaultRisk = 80;
     int hudX, hudY;
+    int teaSteepSeconds = 180, coffeeSteepSeconds = 180;
+    int campfireBrewSeconds = 10, campfireMealSeconds = 10, reheatSeconds = 5, hotSeconds = 60;
+
+    static int ticks(int seconds) {
+        return Math.max(1, Math.min(86400, seconds)) * 20;
+    }
     boolean loot = true, rain = true, vanillaWaterRisk = true;
     int lootChance = 35, questionableChance = 12;
     List<String> disabledRecipes = new ArrayList<>();
@@ -37,7 +43,8 @@ final class Settings {
                 Files.writeString(file,json.toJson(defaults),StandardOpenOption.CREATE_NEW);
                 return defaults;
             }
-            Settings cfg=Objects.requireNonNull(json.fromJson(Files.readString(file),Settings.class));
+            var document=com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            Settings cfg=Objects.requireNonNull(json.fromJson(document,Settings.class));
             Objects.requireNonNull(cfg.disabledRecipes);
             for(var map:List.of(cfg.biomeRisk,cfg.foodWater,cfg.drinks))
                 map.values().forEach(Objects::requireNonNull);
@@ -48,6 +55,24 @@ final class Settings {
             cfg.desert=Math.max(0,Math.min(10,cfg.desert));
             cfg.nether=Math.max(0,Math.min(10,cfg.nether));
             cfg.dehydrationDamage=Math.max(0,Math.min(20,cfg.dehydrationDamage));
+            // Keep unknown pack fields and user overrides when upgrading an existing config.
+            var values=json.toJsonTree(cfg).getAsJsonObject();
+            boolean changed=false;
+            for(String key:List.of("teaSteepSeconds","coffeeSteepSeconds","campfireBrewSeconds",
+                    "campfireMealSeconds","reheatSeconds","hotSeconds")){
+                if(document.has(key))continue;
+                document.add(key,values.get(key));
+                changed=true;
+            }
+            if(changed)try {
+                Path tmp=Files.createTempFile(file.getParent(),"bestbefore-", ".tmp");
+                try {
+                    Files.writeString(tmp,json.toJson(document));
+                    Files.move(tmp,file,StandardCopyOption.REPLACE_EXISTING);
+                } finally {Files.deleteIfExists(tmp);}
+            } catch(java.io.IOException ex) {
+                LogUtils.getLogger().warn("Could not add brewing defaults to {}",file,ex);
+            }
             return cfg;
         } catch(Exception ex) {
             LogUtils.getLogger().error("Could not load {}. Using Best Before defaults.",file,ex);

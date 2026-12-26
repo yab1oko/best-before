@@ -1,0 +1,6 @@
+{
+  "parent": "bestbefore:item/steeping_tin_large_meal",
+  "textures": {
+    "particle": "bestbefore:item/can_noodles_food"
+  }
+}

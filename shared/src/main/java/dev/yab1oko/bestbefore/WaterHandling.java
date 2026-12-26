@@ -27,8 +27,16 @@ final class WaterHandling {
         return 0;
     }
     static float fraction(ItemStack stack){
-        if(stack.getItem() instanceof Provisions.Drink d && capacity(d.type)>0)
-            return amount(stack)/(float)capacity(d.type);
+        if(stack.getItem() instanceof Steeping pending && pending.vessel!=null){
+            int stored=CanteenData.amount(stack);
+            return stored>0?Math.min(1,stored/(float)capacity(pending.vessel)):1;
+        }
+        if(stack.getItem() instanceof Provisions.Drink d){
+            if(capacity(d.type)>0)return amount(stack)/(float)capacity(d.type);
+            // A partially filled tin keeps its level, but brewed drinks cannot be poured as water.
+            if(d.servedIn!=null && CanteenData.amount(stack)>0)
+                return Math.min(1,CanteenData.amount(stack)/(float)capacity(d.servedIn));
+        }
         return 1;
     }
     static ItemStack empty(String type){
@@ -38,7 +46,7 @@ final class WaterHandling {
         String prefix=type.startsWith("tin_")?type:type+"_open";
         return new ItemStack(Provisions.item(prefix+(dirty?"_dirty_water":"_water")));
     }
-    private static ItemStack balance(ItemStack stack,String type,int units) {
+    static ItemStack balance(ItemStack stack,String type,int units) {
         if(stack.getItem() instanceof Canteen){
             CanteenData.set(stack,units/4);
             if(units==0)CanteenData.setRisk(stack,0);

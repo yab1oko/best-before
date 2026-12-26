@@ -1,0 +1,6 @@
+{
+  "parent": "bestbefore:item/dry_tin_medium_meal",
+  "textures": {
+    "particle": "bestbefore:item/can_noodles_food"
+  }
+}

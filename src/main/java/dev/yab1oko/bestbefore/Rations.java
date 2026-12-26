@@ -58,7 +58,19 @@ public final class Rations {
     record Water(int value) {}
 
     @SubscribeEvent public void remap(MissingMappingsEvent event) {
-        remap(event, ForgeRegistries.ITEMS);
+        for (String namespace : new String[]{ID, LegacyIds.NAMESPACE}) {
+            for (var missing : event.getMappings(ForgeRegistries.ITEMS.getRegistryKey(), namespace)) {
+                // The replacement already has its own numeric ID in the saved registry.
+                // LegacyStackMixin converts the old stack before the item is looked up.
+                String path = missing.getKey().getPath();
+                if (LegacyIds.RETIRED.containsKey(path)) {
+                    missing.ignore();
+                } else if (LegacyIds.NAMESPACE.equals(namespace)) {
+                    ResourceLocation key = new ResourceLocation(ID, path);
+                    if (ForgeRegistries.ITEMS.containsKey(key)) missing.remap(ForgeRegistries.ITEMS.getValue(key));
+                }
+            }
+        }
         remap(event, ForgeRegistries.MOB_EFFECTS);
         remap(event, ForgeRegistries.SOUND_EVENTS);
     }

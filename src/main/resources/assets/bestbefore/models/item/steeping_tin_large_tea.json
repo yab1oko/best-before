@@ -1,0 +1,6 @@
+{
+  "parent": "bestbefore:item/tin_large_tea",
+  "textures": {
+    "particle": "minecraft:block/light_blue_stained_glass"
+  }
+}

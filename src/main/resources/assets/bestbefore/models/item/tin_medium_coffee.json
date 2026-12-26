@@ -1,0 +1,6 @@
+{
+  "parent": "bestbefore:item/tin_medium_water",
+  "textures": {
+    "particle": "minecraft:block/brown_terracotta"
+  }
+}

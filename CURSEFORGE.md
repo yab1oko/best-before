@@ -11,7 +11,15 @@ Open a tin of beans, pull the tab on a soda, or fill a canteen at the river. Bes
 
 ## Staying hydrated
 
-Drink straight from a water source or fill a container. Untreated water can cause dysentery. Boil water in a furnace or over a campfire, or use a filter. The thirst bar turns yellow-green during dysentery. Craft a reusable mug from three bricks in an L shape, combine it with a tea bag or instant coffee in the crafting grid, then hold clean water in your offhand and hold right-click to brew. You keep the mug after drinking. Use clean water from your containers to make oatmeal, vegetable soup and instant noodles. Pour water between vessels or hold up an empty bottle in the rain. Heat opened cans on a campfire for more saturation.
+Drink straight from a water source or fill a container. Untreated water can cause dysentery. Boil water in a furnace or over a campfire, or use a filter. The thirst bar turns yellow-green during dysentery. Brew tea or coffee directly in a medium or large can. Unwrap the tea bag or tear open the instant coffee first. Hold the opened ingredient and at least four units of clean water in the can, then hold right-click to brew. Drinking returns the same type of container.
+
+Tea and coffee steep in three minutes, or ten seconds on a lit campfire. Hover over the item to see how much time is left. The tea bag stays in the can until your last sip. You can drink early for less hydration. Larger servings and hot drinks restore more water. Coffee only grants caffeine once brewed.
+
+For instant noodles, oatmeal and vegetable soup, hold the dry packet and an empty medium or large can in separate hands. Hold right-click to add the mix. Repeat with clean water from an open bottle, canteen or another can. This takes four units of water. Place the filled can on a lit campfire for ten seconds. Eating returns the empty can.
+
+Four portions fit on one campfire. Each drops separately and steams for a minute. To reheat a cooled meal or drink, put it back on the fire for five seconds. Change steeping, cooking, reheating and cooling times in `config/bestbefore.json`.
+
+Pour water between vessels or hold up an empty bottle in the rain. Heat opened cans on a campfire for more saturation.
 
 ## For modpack authors
 

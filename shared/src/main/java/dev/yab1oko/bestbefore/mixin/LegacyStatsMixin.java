@@ -10,6 +10,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class LegacyStatsMixin {
     @ModifyVariable(method = "getStat", at = @At("HEAD"), argsOnly = true)
     private String bestbefore$statKey(String id) {
-        return LegacyIds.current(id);
+        return LegacyIds.currentItem(id);
     }
 }
