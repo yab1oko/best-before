@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bestbefore:open_can_corn"
+            ]
+          }
+        ]
+      }
+    },
+    "crafted": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "bestbefore:heat_can_corn"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material",
+      "crafted"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bestbefore:heat_can_corn"
+    ]
+  }
+}

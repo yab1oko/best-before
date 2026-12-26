@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:cola",
+    "bestbefore:blue_cola",
+    "bestbefore:cherry_cola",
+    "bestbefore:lime_pop",
+    "bestbefore:energy_drink"
+  ]
+}

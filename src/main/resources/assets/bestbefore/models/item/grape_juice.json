@@ -1,0 +1,369 @@
+{
+  "textures": {
+    "layer0": "bestbefore:item/grape_juice",
+    "particle": "#layer0",
+    "shell": "bestbefore:item/plastic_bottle"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        2.75,
+        6.5
+      ],
+      "to": [
+        9.5,
+        9.75,
+        9.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "from": [
+        7.0,
+        9.75,
+        7.0
+      ],
+      "to": [
+        9.0,
+        11.75,
+        9.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            11.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        10.75,
+        7.5
+      ],
+      "to": [
+        8.5,
+        12.75,
+        8.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            2.5,
+            2
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            1.5,
+            1.5,
+            2.5,
+            2
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            1.5,
+            2.5,
+            2
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1.5,
+            2.5,
+            2
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            1.5,
+            2.5,
+            2
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            2.5,
+            2
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        12.75,
+        7.5
+      ],
+      "to": [
+        8.5,
+        13.25,
+        8.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.5,
+            1,
+            2.5,
+            1.5
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            1.5,
+            1,
+            2.5,
+            1.5
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            1,
+            2.5,
+            1.5
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1,
+            2.5,
+            1.5
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            1,
+            2.5,
+            1.5
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1,
+            2.5,
+            1.5
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "from": [
+        6.48,
+        1.25,
+        6.48
+      ],
+      "to": [
+        9.52,
+        5.25,
+        9.52
+      ],
+      "faces": {
+        "north": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.0
+          ]
+        },
+        "west": {
+          "texture": "#layer0",
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            5.0
+          ]
+        },
+        "south": {
+          "texture": "#layer0",
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            5.0
+          ]
+        },
+        "east": {
+          "texture": "#layer0",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            5.0
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        155,
+        -8
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.22,
+        1.22,
+        1.22
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    }
+  }
+}

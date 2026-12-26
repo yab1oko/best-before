@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:can_tuna",
+    "bestbefore:can_sardines",
+    "bestbefore:can_pate"
+  ]
+}

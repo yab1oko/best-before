@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bestbefore",
+  "version": "${version}",
+  "name": "Best Before",
+  "icon": "best_before_icon.png",
+  "description": "Canned food and drinks, animated opening and eating, refillable bottles and a thirst system.",
+  "authors": ["yab1oko"],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.yab1oko.bestbefore.Rations"],
+    "client": ["dev.yab1oko.bestbefore.Hud"]
+  },
+  "mixins": ["bestbefore.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=0.116.6"
+  }
+}

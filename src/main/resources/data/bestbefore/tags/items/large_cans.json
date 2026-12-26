@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:can_spaghetti",
+    "bestbefore:can_beef",
+    "bestbefore:can_fish_soup"
+  ]
+}

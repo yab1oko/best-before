@@ -1,0 +1,114 @@
+{
+  "textures": {
+    "layer0": "bestbefore:item/dry_oatmeal",
+    "particle": "#layer0"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        4,
+        7.5
+      ],
+      "to": [
+        10.5,
+        10,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            0.0,
+            5.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#layer0",
+          "uv": [
+            5.0,
+            0.0,
+            6.0,
+            6.0
+          ]
+        },
+        "south": {
+          "texture": "#layer0",
+          "uv": [
+            6.0,
+            0.0,
+            11.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#layer0",
+          "uv": [
+            11.0,
+            0.0,
+            12.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            6.0,
+            5.0,
+            7.0
+          ]
+        },
+        "down": {
+          "texture": "#layer0",
+          "uv": [
+            5.0,
+            6.0,
+            10.0,
+            7.0
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        155,
+        -8
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.65,
+        1.65,
+        1.65
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    }
+  }
+}

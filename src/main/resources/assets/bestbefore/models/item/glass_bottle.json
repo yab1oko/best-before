@@ -1,0 +1,131 @@
+{
+  "loader": "forge:obj",
+  "model": "bestbefore:models/item/glass.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "layer0": "bestbefore:item/glass_bottle",
+    "particle": "#layer0"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        155,
+        -14
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.64,
+        1.64,
+        1.64
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.35,
+        1.35,
+        1.35
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        4.7,
+        0
+      ],
+      "scale": [
+        0.87,
+        0.87,
+        0.87
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        3.8,
+        1.2
+      ],
+      "scale": [
+        0.94,
+        0.94,
+        0.94
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        3.8,
+        1.2
+      ],
+      "scale": [
+        0.94,
+        0.94,
+        0.94
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        4.7,
+        0
+      ],
+      "scale": [
+        0.87,
+        0.87,
+        0.87
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#bestbefore:canned_food",
+    "#bestbefore:snacks"
+  ]
+}

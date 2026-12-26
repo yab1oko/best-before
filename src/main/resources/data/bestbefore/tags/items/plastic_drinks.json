@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:lemon_soda",
+    "bestbefore:orange_soda",
+    "bestbefore:apple_juice",
+    "bestbefore:grape_juice",
+    "bestbefore:mineral_water"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#bestbefore:canned_drinks",
+    "#bestbefore:bottled_drinks",
+    "#bestbefore:clean_water",
+    "bestbefore:milk"
+  ]
+}

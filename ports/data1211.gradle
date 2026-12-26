@@ -1,0 +1,43 @@
+// Minecraft 1.21 uses singular registry folders and ItemStack result codecs.
+def modernData = tasks.register('modernData', Sync) {
+    inputs.file('../data1211.gradle')
+    from('../../src/main/resources/data') {
+        include '**/*.json'
+        includeEmptyDirs = false
+        eachFile { f ->
+            f.path = f.path.replace('/recipes/', '/recipe/').replace('/advancements/', '/advancement/')
+                    .replace('/tags/items/', '/tags/item/')
+            if (f.path.contains('/recipe/') && !f.path.contains('/advancement/')) {
+                if(f.name.startsWith("boil_") || f.name.startsWith("heat_")){
+                    f.filter { line -> line.startsWith('  "result": "') ? line.replace('"result": "', '"result": {"id": "').replace('",','"},') : line }
+                } else f.filter { line -> line.startsWith('    "item": "bestbefore:') ? line.replace('"item"', '"id"') : line }
+            }
+        }
+    }
+    into layout.buildDirectory.dir('generated/data1211/data')
+}
+processResources {
+    dependsOn modernData
+    from(layout.buildDirectory.dir('generated/data1211'))
+}
+
+def handMotion = tasks.register('modernHandMotion', Sync) {
+    inputs.file('../data1211.gradle')
+    from('../../shared/src/main/java') {
+        filter { line ->
+            line.replace('.getFrameTime()', '.getTimer().getGameTimeDeltaPartialTick(false)').replace('.vertex(', '.addVertex(').replace('.color(', '.setColor(')
+                .replace('.uv(', '.setUv(').replace('.overlayCoords(', '.setOverlay(')
+                .replace('.uv2(', '.setLight(').replace('.normal(p.normal(),', '.setNormal(p,')
+                .replace('getUseDuration(ItemStack stack)', 'getUseDuration(ItemStack stack, LivingEntity user)')
+                .replace('method = "getAdvancement"', 'method = "get"')
+                .replace('.saturationMod(', '.saturationModifier(')
+                .replace('tool.hurtAndBreak(1,p,v->v.broadcastBreakEvent(other))','tool.hurtAndBreak(1,p,other==InteractionHand.MAIN_HAND?net.minecraft.world.entity.EquipmentSlot.MAINHAND:net.minecraft.world.entity.EquipmentSlot.OFFHAND)')
+                .replace('player.getSkinTextureLocation()', 'player.getSkin().texture()')
+                .replace('.endVertex()', '').replace('new ResourceLocation(', 'ResourceLocation.fromNamespaceAndPath(')
+        }
+    }
+    into layout.buildDirectory.dir('generated/handMotion')
+}
+sourceSets.main.java.srcDir(handMotion)
+
+

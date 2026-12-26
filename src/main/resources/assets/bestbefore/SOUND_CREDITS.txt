@@ -1,0 +1,9 @@
+Opening sounds are edited, normalized mono excerpts encoded as Ogg Vorbis.
+Both recordings are dedicated to the public domain under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+tin_open.ogg — Opening tin cans.wav by KALeigh0218
+https://freesound.org/people/KALeigh0218/sounds/655921/
+
+tab_open.ogg — Can opening (24bit limiter version) (edited) by Sadiquecat
+https://freesound.org/people/Sadiquecat/sounds/789028/

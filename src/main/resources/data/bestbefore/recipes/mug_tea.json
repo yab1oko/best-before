@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bestbefore:mug"
+    },
+    {
+      "item": "bestbefore:tea_bag"
+    }
+  ],
+  "result": {
+    "item": "bestbefore:mug_tea",
+    "count": 1
+  }
+}

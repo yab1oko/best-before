@@ -1,0 +1,10 @@
+.gradle/
+build/
+run/
+server/
+.scratch/
+.idea/
+release/
+*.mp4
+/art/*.zip
+/art/Best-Before-game-renders/

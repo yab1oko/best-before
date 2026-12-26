@@ -1,0 +1,182 @@
+{
+  "textures": {
+    "layer0": "bestbefore:item/blue_cola",
+    "particle": "#layer0"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        3.5,
+        6
+      ],
+      "to": [
+        10,
+        10.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#layer0",
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            7.0
+          ]
+        },
+        "south": {
+          "texture": "#layer0",
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            7.0
+          ]
+        },
+        "east": {
+          "texture": "#layer0",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            7.0
+          ]
+        },
+        "up": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            7.0,
+            4.0,
+            11.0
+          ]
+        },
+        "down": {
+          "texture": "#layer0",
+          "uv": [
+            4.0,
+            7.0,
+            8.0,
+            11.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        10.52,
+        6.5
+      ],
+      "to": [
+        8.5,
+        10.82,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#layer0",
+          "uv": [
+            8.0,
+            9.0,
+            9.0,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#layer0",
+          "uv": [
+            9.0,
+            9.0,
+            10.5,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#layer0",
+          "uv": [
+            8.0,
+            9.5,
+            9.0,
+            10.0
+          ]
+        },
+        "east": {
+          "texture": "#layer0",
+          "uv": [
+            9.0,
+            9.5,
+            10.5,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#layer0",
+          "uv": [
+            8.0,
+            7.0,
+            9.0,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#layer0",
+          "uv": [
+            9.0,
+            7.0,
+            10.0,
+            8.5
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        159,
+        0
+      ],
+      "translation": [
+        -0.0,
+        1.539,
+        0
+      ],
+      "scale": [
+        1.66,
+        1.66,
+        1.66
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    }
+  }
+}

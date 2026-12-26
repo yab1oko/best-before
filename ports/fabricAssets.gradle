@@ -1,0 +1,14 @@
+processResources {
+    from('../../src/main/resources') {
+        include 'assets/**', 'best_before_icon.png'
+        exclude '**/*.obj', '**/*.mtl'
+        filesMatching(['**/models/item/glass_*.json','**/models/item/open_glass_*.json','**/models/item/plastic_*.json']) {
+            String type = name.replaceFirst('^open_', '').split('_')[0] + (name.contains('open_') ? '_open' : '')
+            filter { String line ->
+                if (line =~ /"(loader|automatic_culling|flip_v)"\s*:/) return null
+                if (line =~ /"model"\s*:/) return "  \"parent\": \"bestbefore:item/${type}_fallback\","
+                return line
+            }
+        }
+    }
+}

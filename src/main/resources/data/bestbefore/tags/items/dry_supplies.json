@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:dry_noodles",
+    "bestbefore:instant_coffee",
+    "bestbefore:tea_bag",
+    "bestbefore:dry_soup",
+    "bestbefore:dry_oatmeal"
+  ]
+}

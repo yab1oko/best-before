@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:chips",
+    "bestbefore:paprika_chips",
+    "bestbefore:corn_flakes",
+    "bestbefore:sunflower_seeds",
+    "bestbefore:jerky",
+    "bestbefore:hardtack",
+    "bestbefore:rusks",
+    "bestbefore:chocolate",
+    "bestbefore:energy_bar",
+    "bestbefore:cookies",
+    "bestbefore:gum",
+    "bestbefore:sausage"
+  ]
+}

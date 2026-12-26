@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:fern"
+            ]
+          }
+        ]
+      }
+    },
+    "crafted": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "bestbefore:tea_bag"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material",
+      "crafted"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bestbefore:tea_bag"
+    ]
+  }
+}

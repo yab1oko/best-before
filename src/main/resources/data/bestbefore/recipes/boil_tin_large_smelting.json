@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "bestbefore:tin_large_dirty_water"
+  },
+  "result": "bestbefore:tin_large_water",
+  "experience": 0.1,
+  "cookingtime": 200
+}

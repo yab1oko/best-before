@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#bestbefore:small_cans",
+    "#bestbefore:medium_cans",
+    "#bestbefore:large_cans"
+  ]
+}

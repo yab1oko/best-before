@@ -1,0 +1,7 @@
+{
+  "parent": "bestbefore:item/medium",
+  "textures": {
+    "layer0": "bestbefore:item/can_peanut_butter",
+    "particle": "bestbefore:item/can_peanut_butter_food"
+  }
+}

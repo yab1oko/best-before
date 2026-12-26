@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:can_mystery",
+    "bestbefore:can_expired_pate",
+    "bestbefore:moldy_bread",
+    "bestbefore:sour_milk",
+    "bestbefore:spoiled_sausage"
+  ]
+}

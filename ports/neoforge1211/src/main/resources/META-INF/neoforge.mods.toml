@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="bestbefore"
+version="${version}"
+displayName="Best Before"
+logoFile="best_before_icon.png"
+logoBlur=false
+authors="yab1oko"
+description="Canned food and drinks, animated opening and eating, refillable bottles and a thirst system."
+[[dependencies.bestbefore]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.bestbefore]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[mixins]]
+config="bestbefore.mixins.json"

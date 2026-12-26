@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.77'
+}
+group = 'dev.yab1oko'
+version = file('../../VERSION').text.trim()
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.268'
+    runs {
+        client { client() }
+        server { server() }
+    }
+    mods {
+        bestbefore { sourceSet(sourceSets.main) }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand(version: project.version) }
+    from('../../src/main/resources') {
+        include 'assets/**', 'best_before_icon.png'
+        filesMatching('**/models/item/*.json') {
+            filter { it.replace('forge:obj', 'neoforge:obj') }
+        }
+    }
+}
+apply from: '../data1211.gradle'

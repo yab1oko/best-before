@@ -1,0 +1,7 @@
+{
+  "parent": "bestbefore:item/medium_open",
+  "textures": {
+    "layer0": "bestbefore:item/can_carrots",
+    "particle": "bestbefore:item/can_carrots_food"
+  }
+}

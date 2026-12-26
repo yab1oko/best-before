@@ -1,0 +1,265 @@
+{
+  "textures": {
+    "layer0": "bestbefore:item/jerky",
+    "particle": "bestbefore:item/jerky_food"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        154,
+        -22
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.53,
+        1.53,
+        1.53
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.35,
+        1.35,
+        1.35
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        153,
+        0
+      ],
+      "translation": [
+        0,
+        4.7,
+        0
+      ],
+      "scale": [
+        0.87,
+        0.87,
+        0.87
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        165,
+        0
+      ],
+      "translation": [
+        0,
+        2.1,
+        1
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        165,
+        0
+      ],
+      "translation": [
+        0,
+        2.1,
+        1
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        153,
+        0
+      ],
+      "translation": [
+        0,
+        4.7,
+        0
+      ],
+      "scale": [
+        0.87,
+        0.87,
+        0.87
+      ]
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        4,
+        7
+      ],
+      "to": [
+        11,
+        11,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            0.5,
+            3.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#layer0",
+          "uv": [
+            3.0,
+            0.5,
+            6.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#layer0",
+          "uv": [
+            6.0,
+            0.5,
+            7.0,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#layer0",
+          "uv": [
+            7.0,
+            0.5,
+            8.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            4.0,
+            3.0,
+            5.0
+          ]
+        },
+        "down": {
+          "texture": "#layer0",
+          "uv": [
+            3.0,
+            4.0,
+            6.0,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        11,
+        7
+      ],
+      "to": [
+        11,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            8.0,
+            3.0,
+            8.5
+          ]
+        },
+        "south": {
+          "texture": "#layer0",
+          "uv": [
+            3.0,
+            8.0,
+            6.0,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#layer0",
+          "uv": [
+            6.0,
+            8.0,
+            7.0,
+            8.5
+          ]
+        },
+        "east": {
+          "texture": "#layer0",
+          "uv": [
+            7.0,
+            8.0,
+            8.0,
+            8.5
+          ]
+        },
+        "up": {
+          "texture": "#layer0",
+          "uv": [
+            0.0,
+            12.0,
+            3.0,
+            13.0
+          ]
+        },
+        "down": {
+          "texture": "#layer0",
+          "uv": [
+            3.0,
+            12.0,
+            6.0,
+            13.0
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "package": "dev.yab1oko.bestbefore.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FeedPetMixin",
+    "MovesRegenMixin",
+    "LegacyAdvancementMixin",
+    "LegacyRecipeBookMixin",
+    "LegacyStatsMixin",
+    "SourceBottleMixin",
+    "ConsumptionMixin",
+    "RecipeToggleMixin",
+    "SuppliesMixin"
+  ],
+  "client": [
+    "ItemInHandRendererMixin",
+    "FoodPoseMixin",
+    "FoodHeldMixin",
+    "FoodCrumbsMixin",
+    "ScoopMixin",
+    "WaterBottleTintMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

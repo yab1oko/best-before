@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "bestbefore:can_beans",
+    "bestbefore:can_apples",
+    "bestbefore:can_carrots",
+    "bestbefore:can_corn",
+    "bestbefore:can_peas",
+    "bestbefore:can_sausages",
+    "bestbefore:can_pineapple",
+    "bestbefore:can_condensed_milk",
+    "bestbefore:can_peanut_butter"
+  ]
+}

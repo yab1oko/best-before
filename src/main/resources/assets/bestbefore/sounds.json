@@ -1,0 +1,14 @@
+{
+  "tin_open": {
+    "sounds": [
+      "bestbefore:tin_open"
+    ],
+    "subtitle": "subtitles.bestbefore.tin_open"
+  },
+  "tab_open": {
+    "sounds": [
+      "bestbefore:tab_open"
+    ],
+    "subtitle": "subtitles.bestbefore.tab_open"
+  }
+}

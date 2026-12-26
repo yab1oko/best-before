@@ -1,0 +1,7 @@
+{
+  "parent": "bestbefore:item/large_open",
+  "textures": {
+    "layer0": "bestbefore:item/can_beef",
+    "particle": "bestbefore:item/can_beef_food"
+  }
+}
