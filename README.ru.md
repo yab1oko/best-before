@@ -1,6 +1,6 @@
 # Best Before — Canned Food & Drinks
 
-Версия 1.0 · [Лицензия MIT](LICENSE) · В меню модов отображается **Best Before**.
+Версия 1.0 · [Лицензии](LICENSING.md) · В меню модов отображается **Best Before**.
 
 | Minecraft Java | Загрузчик для сборки | Java | Каталог проекта |
 |---|---|---|---|

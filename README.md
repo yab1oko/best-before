@@ -4,7 +4,7 @@
 
 `Minecraft 1.20.1 · Forge & Fabric` · `1.21.1 · NeoForge & Fabric` · `Client & Server`
 
-[Download 1.0](https://github.com/yab1oko/best-before/releases/tag/1.0) · [MIT License](LICENSE) · [Руководство на русском](README.ru.md) · [KubeJS example](examples/kubejs/startup_scripts/best_before.js)
+[Download 1.0](https://github.com/yab1oko/best-before/releases/tag/1.0) · [MPL-2.0 for code and CC BY 4.0 for original assets](LICENSING.md) · [Руководство на русском](README.ru.md) · [KubeJS example](examples/kubejs/startup_scripts/best_before.js)
 
 ---
 
